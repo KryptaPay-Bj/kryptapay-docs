@@ -23,7 +23,9 @@ curl https://staging.api.krypta-pay.com/v1/payins \
       "email": "awa@example.com"
     },
     "redirectUrl": "https://example.com/orders/1042",
-    "expiresInSec": 900
+    "expiresInSec": 900,
+    "externalRef": "ORDER-1042",
+    "metadata": { "customerId": "C-501", "channel": "mobile-app" }
   }'
 ```
 
@@ -38,12 +40,27 @@ curl https://staging.api.krypta-pay.com/v1/payins \
     "checkoutUrl": null,
     "expiresInSec": 900,
     "otpRequired": false,
-    "otpInstructions": null
+    "otpInstructions": null,
+    "externalRef": "ORDER-1042",
+    "metadata": { "customerId": "C-501", "channel": "mobile-app" }
   }
 }
 ```
 
 Save the `reference` with your order. A `201` means the payin was **started**, not that the customer has paid.
+
+### Your own reference and metadata
+
+`externalRef` and `metadata` are optional. They link the payin to your own records: KryptaPay stores them as sent, never reads them, and returns them in [Get a payin](/api-reference/payins/get) and in every payin [webhook](/webhooks) (as `external_ref` and `metadata`).
+
+- `externalRef`: your identifier, e.g. an order number. 1 to 100 characters.
+- `metadata`: up to 20 key/value pairs. Values are strings (500 characters at most), numbers or booleans.
+
+While a payin with a given `externalRef` is pending, processing, completed or refunded, a new payin with the same `externalRef` is refused with `409 external_ref_taken`, before the customer is charged. Once that payin has `FAILED` or been `CANCELLED`, the customer can retry with the same `externalRef`. The rule applies per environment, separately from [payouts](/payouts#your-own-reference-and-metadata).
+
+<Note>
+  Send one payin at a time per `externalRef`. If two requests with the same `externalRef` arrive at the same moment, the second payin can still go through: it is then recorded with `externalRef: null`.
+</Note>
 
 <Info>
   `network` and `customer.msisdn` are required. The number accepts local or international format (`97000000`, `22997000000` or `+22997000000`).
@@ -122,7 +139,9 @@ When the payin settles you receive `PAYIN_RECEIVED` or `PAYIN_FAILED`:
     "amount": "5000",
     "currency": "XOF",
     "network": "MTN_BJ",
-    "status": "COMPLETED"
+    "status": "COMPLETED",
+    "external_ref": "ORDER-1042",
+    "metadata": { "customerId": "C-501", "channel": "mobile-app" }
   }
 }
 ```

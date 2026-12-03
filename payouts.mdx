@@ -35,7 +35,9 @@ curl https://staging.api.krypta-pay.com/v1/payouts \
     "network": "MTN_BJ",
     "recipient": { "msisdn": "22997000000", "fullName": "Koffi Mensah" },
     "description": "Supplier payment #1042",
-    "category": "suppliers"
+    "category": "suppliers",
+    "externalRef": "PO-1042",
+    "metadata": { "supplierId": "SUP-88", "batch": 3 }
   }'
 ```
 
@@ -50,6 +52,8 @@ curl https://staging.api.krypta-pay.com/v1/payouts \
     "currency": "XOF",
     "fee": "150",
     "network": "MTN_BJ",
+    "externalRef": "PO-1042",
+    "metadata": { "supplierId": "SUP-88", "batch": 3 },
     "recipient": { "msisdn": "22997000000" },
     "idempotencyKey": "4b17ddc6-4d7f-4d3e-a7d5-62e3c7f2d18d",
     "autoExecuted": true,
@@ -142,12 +146,40 @@ You receive `PAYOUT_COMPLETED` or `PAYOUT_FAILED` by [webhook](/webhooks):
     "amount": "15000",
     "currency": "XOF",
     "network": "MTN_BJ",
-    "status": "COMPLETED"
+    "status": "COMPLETED",
+    "external_ref": "PO-1042",
+    "metadata": { "supplierId": "SUP-88", "batch": 3 }
   }
 }
 ```
 
 You can also fetch it any time with [Get a payout](/api-reference/payouts/get), using its `id` or `reference`.
+
+## Your own reference and metadata
+
+Two optional fields let you link a payout to your own records. KryptaPay stores them as sent and never reads them. They come back in every response and in every payout [webhook](/webhooks) (as `external_ref` and `metadata`).
+
+| Field | What it is | Limits |
+| --- | --- | --- |
+| `externalRef` | Your identifier for this payment, e.g. an order or invoice number. | 1 to 100 characters. Leading and trailing spaces are removed. |
+| `metadata` | Any extra information, as key/value pairs. | Up to 20 keys of 40 characters at most. Values are strings (500 characters at most), numbers or booleans: no nested objects or arrays. |
+
+**One `externalRef` per payment.** While a payout with a given `externalRef` is pending, processing, completed or refunded, a new payout with the same `externalRef` is refused with `409 external_ref_taken`. `details.existingReference` gives the payout that uses it. Once that payout has `FAILED` or been `CANCELLED`, you can send a new payout with the same `externalRef`.
+
+The rule applies per environment and separately to payouts and [payins](/payins): a sandbox payout doesn't block a production one, and a payin can share an `externalRef` with a payout.
+
+<Info>
+  `externalRef` doesn't replace the `Idempotency-Key`. Keep sending one: a retry with the same key returns the original payout, even with the same `externalRef`.
+</Info>
+
+To find payouts by your reference, filter [List payouts](/api-reference/payouts/list):
+
+```bash
+curl "https://staging.api.krypta-pay.com/v1/payouts?externalRef=PO-1042" \
+  -H "Authorization: Bearer $KRYPTAPAY_API_KEY"
+```
+
+The list can hold several payouts with the same `externalRef`: the earlier ones failed or were cancelled.
 
 ## Reviews and holds
 
@@ -186,6 +218,7 @@ Funds you receive through a [conversion](/api-reference/fx/convert) into a fiat 
 | `limit_exceeded` | Lower the amount or ask support to raise your limits. |
 | `network_unavailable` | Retry later or use another network. |
 | `duplicate_within_window` | A same payout was sent less than 60 s ago — check `details.existingReference`. |
+| `external_ref_taken` | Another payout already uses this `externalRef` — check `details.existingReference`. |
 | `counterparty_required` | `BANK_EUR` / `BANK_USD`: send the beneficiary's `counterpartyId`. |
 | `beneficiary_verification_pending` | The beneficiary hasn't finished their verification. [Resend the link](/beneficiaries#3-resend-the-link). |
 
