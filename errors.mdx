@@ -28,7 +28,7 @@ Every error uses the same envelope. Branch on `error.code` — it is stable. `er
 | `401` | Missing, invalid or expired API key | No — check the key |
 | `403` | Key lacks a scope, or the account isn't KYB-approved | No |
 | `404` | Resource not found | No |
-| `409` | Conflict: wrong state for the action, or a duplicate payout | No |
+| `409` | Conflict: wrong state for the action, a duplicate payout, or an `externalRef` already in use | No |
 | `413` | Request body larger than 1 MB | No |
 | `422` | Validation error or business rule (see codes below) | No — fix the request |
 | `429` | Rate limit exceeded | Yes — after `retry-after` seconds |
@@ -74,6 +74,7 @@ A body that fails validation (missing or invalid field, wrong type, unmet cross-
 | `funds_not_yet_available` | 422 | The payout needs funds from a conversion into a fiat currency made less than 24 hours ago. | Send up to `details.withdrawable` now, or retry after `details.availableAt`. See [Funds from a recent conversion](/payouts#funds-from-a-recent-conversion). |
 | `limit_exceeded` | 422 | Per-transaction, daily or monthly limit reached. | Reduce the amount or ask support to raise the limit. |
 | `duplicate_within_window` | 409 | Same recipient, amount, currency and network within 60 seconds under a different or missing `Idempotency-Key`. | Check `details.existingReference`; retry with the original `Idempotency-Key` instead. |
+| `external_ref_taken` | 409 | Another payout (or payin) of yours already uses this `externalRef` and hasn't failed or been cancelled. | Check `details.existingReference`. Reuse an `externalRef` only after its payment has failed or been cancelled. See [Your own reference and metadata](/payouts#your-own-reference-and-metadata). |
 | `counterparty_required` | 422 | A `BANK_EUR` / `BANK_USD` payout was sent without `counterpartyId`. | Save the recipient as a [beneficiary](/beneficiaries) and pass its id. |
 | `counterparty_not_found` | 422 | `counterpartyId` doesn't match a beneficiary of your account. | Check the id. |
 | `counterparty_not_approved` | 422 | The beneficiary is still under review, or was rejected. | Wait for approval, or fix the beneficiary. |

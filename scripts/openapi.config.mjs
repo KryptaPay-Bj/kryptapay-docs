@@ -133,6 +133,14 @@ export const extraSchemas = {
 
 const MSISDN_DESC = 'MSISDN, local or international format (digits only or with a leading "+"), e.g. "97000000", "22997000000", or "+22997000000".'
 
+// Integrator reference and metadata, shared by payins and payouts.
+const EXTERNAL_REF_FIELDS = (kind, guide) => ({
+  'request:externalRef': `Your own identifier for this ${kind} (e.g. an order number), 1 to 100 characters. While a ${kind} with this \`externalRef\` is not \`FAILED\` or \`CANCELLED\`, another one is refused with \`409 external_ref_taken\`. Unique per environment. See [Your own reference and metadata](${guide}).`,
+  'request:metadata': 'Free key/value pairs stored as sent and returned in responses and webhooks. Up to 20 keys (40 characters at most); values are strings (500 characters at most), numbers or booleans.',
+  'response:externalRef': 'The `externalRef` you sent, or `null`.',
+  'response:metadata': 'The `metadata` you sent, or `null`.',
+})
+
 const payoutExample = {
   id: 'cmgx2k1qv0001s60f8h3n5z7a',
   reference: 'tx_V1StGXR8Z5jdHi6BmyT',
@@ -142,6 +150,8 @@ const payoutExample = {
   fee: '150',
   network: 'MTN_BJ',
   description: 'Supplier payment #1042',
+  externalRef: 'PO-1042',
+  metadata: { supplierId: 'SUP-88', batch: 3 },
   recipient: { msisdn: '22997000000' },
   failureReason: null,
   initiatedAt: '2026-10-27T10:15:00.000Z',
@@ -283,6 +293,7 @@ export const operations = {
       'response:checkoutUrl': 'Operator page to redirect the customer to, for operators that need it. `null` when the customer approves on their phone.',
       'response:otpRequired': 'True when the operator needs a one-time code from the customer to confirm the payment.',
       'response:otpInstructions': 'Text to show the customer explaining how to obtain the code.',
+      ...EXTERNAL_REF_FIELDS('payin', '/payins#your-own-reference-and-metadata'),
     },
     dropResponse: ['checkoutToken'],
     requestExample: {
@@ -292,6 +303,8 @@ export const operations = {
       customer: { fullName: 'Awa Koné', msisdn: '22997000000', email: 'awa@example.com' },
       redirectUrl: 'https://example.com/orders/1042',
       expiresInSec: 900,
+      externalRef: 'ORDER-1042',
+      metadata: { customerId: 'C-501', channel: 'mobile-app' },
     },
     responseExample: {
       ok: true,
@@ -304,6 +317,8 @@ export const operations = {
         expiresInSec: 900,
         otpRequired: false,
         otpInstructions: null,
+        externalRef: 'ORDER-1042',
+        metadata: { customerId: 'C-501', channel: 'mobile-app' },
       },
     },
   },
@@ -344,6 +359,8 @@ export const operations = {
         expiresAt: '2026-10-27T10:30:00.000Z',
         initiatedAt: '2026-10-27T10:15:00.000Z',
         settledAt: '2026-10-27T10:16:05.000Z',
+        externalRef: 'ORDER-1042',
+        metadata: { customerId: 'C-501', channel: 'mobile-app' },
       },
     },
   },
@@ -555,6 +572,7 @@ export const operations = {
       'request:category': 'Free-form label for your reporting (e.g. `salaries`, `suppliers`).',
       'response:frozen': 'True when the payout is on hold for compliance review. It stays PENDING until cleared; do not resubmit it.',
       'response:autoExecuted': 'True when the payout was sent without manual approval.',
+      ...EXTERNAL_REF_FIELDS('payout', '/payouts#your-own-reference-and-metadata'),
     },
     requestExample: {
       amount: '15000',
@@ -563,6 +581,8 @@ export const operations = {
       recipient: { msisdn: '22997000000', fullName: 'Koffi Mensah' },
       description: 'Supplier payment #1042',
       category: 'suppliers',
+      externalRef: 'PO-1042',
+      metadata: { supplierId: 'SUP-88', batch: 3 },
     },
     responseExample: { ok: true, data: payoutExample },
   },
@@ -571,6 +591,7 @@ export const operations = {
     operationId: 'listPayouts',
     summary: 'List payouts',
     description: 'Most recent first. Pass `nextCursor` from the previous page as `cursor` to get the next one; `nextCursor` is `null` on the last page.',
+    fields: { 'param:externalRef': 'Only payouts created with this `externalRef`. Can return several payouts: the earlier ones failed or were cancelled.' },
     responseExample: { ok: true, data: { items: [payoutExample], nextCursor: null } },
   },
   'GET /v1/payouts/{id}': {

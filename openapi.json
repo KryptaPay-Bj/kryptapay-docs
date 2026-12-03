@@ -127,6 +127,30 @@
                     "minimum": 60,
                     "maximum": 86400,
                     "description": "How long the customer has to approve the payment, in seconds (60 to 86400)."
+                  },
+                  "externalRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Your own identifier for this payin (e.g. an order number), 1 to 100 characters. While a payin with this `externalRef` is not `FAILED` or `CANCELLED`, another one is refused with `409 external_ref_taken`. Unique per environment. See [Your own reference and metadata](/payins#your-own-reference-and-metadata)."
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "description": "Free key/value pairs stored as sent and returned in responses and webhooks. Up to 20 keys (40 characters at most); values are strings (500 characters at most), numbers or booleans."
                   }
                 },
                 "required": [
@@ -147,7 +171,12 @@
                   "email": "awa@example.com"
                 },
                 "redirectUrl": "https://example.com/orders/1042",
-                "expiresInSec": 900
+                "expiresInSec": 900,
+                "externalRef": "ORDER-1042",
+                "metadata": {
+                  "customerId": "C-501",
+                  "channel": "mobile-app"
+                }
               }
             }
           },
@@ -204,6 +233,34 @@
                             "null"
                           ],
                           "description": "Text to show the customer explaining how to obtain the code."
+                        },
+                        "externalRef": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The `externalRef` you sent, or `null`."
+                        },
+                        "metadata": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 500
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          },
+                          "description": "The `metadata` you sent, or `null`."
                         }
                       },
                       "required": [
@@ -212,7 +269,9 @@
                         "amount",
                         "currency",
                         "checkoutUrl",
-                        "expiresInSec"
+                        "expiresInSec",
+                        "externalRef",
+                        "metadata"
                       ],
                       "additionalProperties": false
                     }
@@ -233,7 +292,12 @@
                     "checkoutUrl": null,
                     "expiresInSec": 900,
                     "otpRequired": false,
-                    "otpInstructions": null
+                    "otpInstructions": null,
+                    "externalRef": "ORDER-1042",
+                    "metadata": {
+                      "customerId": "C-501",
+                      "channel": "mobile-app"
+                    }
                   }
                 }
               }
@@ -503,6 +567,32 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "externalRef": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "metadata": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 500
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -516,7 +606,9 @@
                         "initiatedAt",
                         "settledAt",
                         "failureCode",
-                        "failureReason"
+                        "failureReason",
+                        "externalRef",
+                        "metadata"
                       ],
                       "additionalProperties": false
                     }
@@ -538,7 +630,12 @@
                     "checkoutUrl": null,
                     "expiresAt": "2026-10-27T10:30:00.000Z",
                     "initiatedAt": "2026-10-27T10:15:00.000Z",
-                    "settledAt": "2026-10-27T10:16:05.000Z"
+                    "settledAt": "2026-10-27T10:16:05.000Z",
+                    "externalRef": "ORDER-1042",
+                    "metadata": {
+                      "customerId": "C-501",
+                      "channel": "mobile-app"
+                    }
                   }
                 }
               }
@@ -2573,6 +2670,30 @@
                     "maxLength": 50,
                     "description": "Free-form label for your reporting (e.g. `salaries`, `suppliers`)."
                   },
+                  "externalRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Your own identifier for this payout (e.g. an order number), 1 to 100 characters. While a payout with this `externalRef` is not `FAILED` or `CANCELLED`, another one is refused with `409 external_ref_taken`. Unique per environment. See [Your own reference and metadata](/payouts#your-own-reference-and-metadata)."
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "description": "Free key/value pairs stored as sent and returned in responses and webhooks. Up to 20 keys (40 characters at most); values are strings (500 characters at most), numbers or booleans."
+                  },
                   "counterpartyId": {
                     "type": "string",
                     "description": "Id of a saved [beneficiary](/beneficiaries) to pay. Required for BANK_EUR and BANK_USD. The beneficiary must be approved, not blacklisted and, for EUR / USD bank payouts, verified."
@@ -2595,7 +2716,12 @@
                   "fullName": "Koffi Mensah"
                 },
                 "description": "Supplier payment #1042",
-                "category": "suppliers"
+                "category": "suppliers",
+                "externalRef": "PO-1042",
+                "metadata": {
+                  "supplierId": "SUP-88",
+                  "batch": 3
+                }
               }
             }
           },
@@ -2701,6 +2827,34 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "externalRef": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The `externalRef` you sent, or `null`."
+                        },
+                        "metadata": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 500
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          },
+                          "description": "The `metadata` you sent, or `null`."
                         },
                         "recipient": {
                           "type": "object",
@@ -2845,6 +2999,8 @@
                         "fee",
                         "network",
                         "description",
+                        "externalRef",
+                        "metadata",
                         "recipient",
                         "failureCode",
                         "failureReason",
@@ -2876,6 +3032,11 @@
                     "fee": "150",
                     "network": "MTN_BJ",
                     "description": "Supplier payment #1042",
+                    "externalRef": "PO-1042",
+                    "metadata": {
+                      "supplierId": "SUP-88",
+                      "batch": 3
+                    },
                     "recipient": {
                       "msisdn": "22997000000"
                     },
@@ -2935,6 +3096,17 @@
             "in": "query",
             "name": "cursor",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "externalRef",
+            "required": false,
+            "description": "Only payouts created with this `externalRef`. Can return several payouts: the earlier ones failed or were cancelled."
           }
         ],
         "responses": {
@@ -3042,6 +3214,32 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "externalRef": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "metadata": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "additionalProperties": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 500
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                }
                               },
                               "recipient": {
                                 "type": "object",
@@ -3184,6 +3382,8 @@
                               "fee",
                               "network",
                               "description",
+                              "externalRef",
+                              "metadata",
                               "recipient",
                               "failureCode",
                               "failureReason",
@@ -3231,6 +3431,11 @@
                         "fee": "150",
                         "network": "MTN_BJ",
                         "description": "Supplier payment #1042",
+                        "externalRef": "PO-1042",
+                        "metadata": {
+                          "supplierId": "SUP-88",
+                          "batch": 3
+                        },
                         "recipient": {
                           "msisdn": "22997000000"
                         },
@@ -3382,6 +3587,32 @@
                             "null"
                           ]
                         },
+                        "externalRef": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "metadata": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 500
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          }
+                        },
                         "recipient": {
                           "type": "object",
                           "properties": {
@@ -3523,6 +3754,8 @@
                         "fee",
                         "network",
                         "description",
+                        "externalRef",
+                        "metadata",
                         "recipient",
                         "failureCode",
                         "failureReason",
@@ -3554,6 +3787,11 @@
                     "fee": "150",
                     "network": "MTN_BJ",
                     "description": "Supplier payment #1042",
+                    "externalRef": "PO-1042",
+                    "metadata": {
+                      "supplierId": "SUP-88",
+                      "batch": 3
+                    },
                     "recipient": {
                       "msisdn": "22997000000"
                     },
@@ -3705,6 +3943,32 @@
                             "null"
                           ]
                         },
+                        "externalRef": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "metadata": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 500
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          }
+                        },
                         "recipient": {
                           "type": "object",
                           "properties": {
@@ -3846,6 +4110,8 @@
                         "fee",
                         "network",
                         "description",
+                        "externalRef",
+                        "metadata",
                         "recipient",
                         "failureCode",
                         "failureReason",
@@ -3877,6 +4143,11 @@
                     "fee": "150",
                     "network": "MTN_BJ",
                     "description": "Supplier payment #1042",
+                    "externalRef": "PO-1042",
+                    "metadata": {
+                      "supplierId": "SUP-88",
+                      "batch": 3
+                    },
                     "recipient": {
                       "msisdn": "22997000000"
                     },
@@ -4144,16 +4415,13 @@
                         "base64": {
                           "type": "string",
                           "minLength": 1
-                        },
-                        "storageKey": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 500
                         }
                       },
                       "required": [
                         "kind",
-                        "filename"
+                        "filename",
+                        "mimeType",
+                        "base64"
                       ],
                       "additionalProperties": false
                     },
@@ -4175,7 +4443,18 @@
                           "description": "`BANK`, `MOMO` (mobile money) or `STABLECOIN`."
                         },
                         "currency": {
-                          "$ref": "#/components/schemas/Currency"
+                          "type": "string",
+                          "enum": [
+                            "XOF",
+                            "XAF",
+                            "NGN",
+                            "GHS",
+                            "CDF",
+                            "EUR",
+                            "USD",
+                            "USDC",
+                            "USDT"
+                          ]
                         },
                         "label": {
                           "type": [
@@ -6639,7 +6918,18 @@
                           "description": "`BANK`, `MOMO` (mobile money) or `STABLECOIN`."
                         },
                         "currency": {
-                          "$ref": "#/components/schemas/Currency"
+                          "type": "string",
+                          "enum": [
+                            "XOF",
+                            "XAF",
+                            "NGN",
+                            "GHS",
+                            "CDF",
+                            "EUR",
+                            "USD",
+                            "USDC",
+                            "USDT"
+                          ]
                         },
                         "label": {
                           "type": [
@@ -10189,6 +10479,30 @@
                     "minimum": 60,
                     "maximum": 86400,
                     "description": "How long the customer has to approve the payment, in seconds (60 to 86400)."
+                  },
+                  "externalRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Your own identifier for this payin (e.g. an order number), 1 to 100 characters. While a payin with this `externalRef` is not `FAILED` or `CANCELLED`, another one is refused with `409 external_ref_taken`. Unique per environment. See [Your own reference and metadata](/payins#your-own-reference-and-metadata)."
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "description": "Free key/value pairs stored as sent and returned in responses and webhooks. Up to 20 keys (40 characters at most); values are strings (500 characters at most), numbers or booleans."
                   }
                 },
                 "required": [
@@ -10209,7 +10523,12 @@
                   "email": "awa@example.com"
                 },
                 "redirectUrl": "https://example.com/orders/1042",
-                "expiresInSec": 900
+                "expiresInSec": 900,
+                "externalRef": "ORDER-1042",
+                "metadata": {
+                  "customerId": "C-501",
+                  "channel": "mobile-app"
+                }
               }
             }
           },
@@ -10266,6 +10585,34 @@
                             "null"
                           ],
                           "description": "Text to show the customer explaining how to obtain the code."
+                        },
+                        "externalRef": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The `externalRef` you sent, or `null`."
+                        },
+                        "metadata": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 500
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          },
+                          "description": "The `metadata` you sent, or `null`."
                         }
                       },
                       "required": [
@@ -10274,7 +10621,9 @@
                         "amount",
                         "currency",
                         "checkoutUrl",
-                        "expiresInSec"
+                        "expiresInSec",
+                        "externalRef",
+                        "metadata"
                       ],
                       "additionalProperties": false
                     }
@@ -10295,7 +10644,12 @@
                     "checkoutUrl": null,
                     "expiresInSec": 900,
                     "otpRequired": false,
-                    "otpInstructions": null
+                    "otpInstructions": null,
+                    "externalRef": "ORDER-1042",
+                    "metadata": {
+                      "customerId": "C-501",
+                      "channel": "mobile-app"
+                    }
                   }
                 }
               }
@@ -10505,6 +10859,7 @@
           "NGN",
           "GHS",
           "CDF",
+          "GNF",
           "EUR",
           "USD",
           "USDC",
