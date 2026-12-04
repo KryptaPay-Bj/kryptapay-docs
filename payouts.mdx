@@ -181,6 +181,20 @@ curl "https://staging.api.krypta-pay.com/v1/payouts?externalRef=PO-1042" \
 
 The list can hold several payouts with the same `externalRef`: the earlier ones failed or were cancelled.
 
+## Restrict payouts to your IP addresses
+
+You can accept payouts only from your own servers. Add their IP addresses in **Developers → IP allowlist** on the [dashboard](https://dashboard.krypta-pay.com/app/developers/ip-allowlist).
+
+- The list applies to payouts created or cancelled with a `kp_live_…` key. Sandbox keys are not affected.
+- From any other address, the request is refused with `403 ip_not_allowed`, before any funds are reserved. `details.ip` gives the address KryptaPay saw.
+- Each entry is an IPv4 or IPv6 address, or a range such as `203.0.113.0/24`. You can add up to 50 entries.
+- An empty list means no restriction. This is the default.
+- Only the account owner can change the list, and must confirm with their payment code or authenticator app. The account's owners and admins get an email at each change.
+
+<Warning>
+  Add every address your servers send requests from before you save the list, including the outgoing address of a load balancer or NAT gateway. Otherwise your payouts are refused.
+</Warning>
+
 ## Reviews and holds
 
 Mobile Money payouts are usually executed automatically (`autoExecuted: true`). Some payouts stay `PENDING` for a while:
@@ -219,6 +233,7 @@ Funds you receive through a [conversion](/api-reference/fx/convert) into a fiat 
 | `network_unavailable` | Retry later or use another network. |
 | `duplicate_within_window` | A same payout was sent less than 60 s ago — check `details.existingReference`. |
 | `external_ref_taken` | Another payout already uses this `externalRef` — check `details.existingReference`. |
+| `ip_not_allowed` | The request came from an address missing from your [IP allowlist](#restrict-payouts-to-your-ip-addresses). Add `details.ip` if it is one of your servers. |
 | `counterparty_required` | `BANK_EUR` / `BANK_USD`: send the beneficiary's `counterpartyId`. |
 | `beneficiary_verification_pending` | The beneficiary hasn't finished their verification. [Resend the link](/beneficiaries#3-resend-the-link). |
 
