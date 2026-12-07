@@ -100,6 +100,8 @@ A payin or payout can be accepted and then fail later, once the operator answers
 
 Like `error.code`, branch on `failureCode`, never on the reason text.
 
+`failureReason` is the standard French label of the `failureCode`, written by KryptaPay (listed in the table below). You can show it to your customer as is. It never contains the operator's raw message.
+
 ### Error or failure?
 
 | | Error code | Failure code |
@@ -114,24 +116,25 @@ The same kind of problem can come either way, depending on when it happens. Hand
 | Error code | Failure code | Difference |
 | --- | --- | --- |
 | `insufficient_funds` | `payer_insufficient_balance` | Your wallet balance vs. the customer's Mobile Money balance |
-| `otp_failed` | `payer_declined` | Wrong confirmation code vs. the customer refused on their phone |
+| `otp_failed` | `payer_authentication_failed` | Wrong code sent to [Confirm a payin with a code](/api-reference/payins/confirm-otp) vs. wrong PIN or code entered with the operator |
 | `payin_unavailable` / `network_unavailable` | `provider_error` | The operator couldn't start the payment vs. the operator returned an error afterwards |
 
 The two lists never share a code.
 
-| `failureCode` | Applies to | What happened | What to do |
-| --- | --- | --- | --- |
-| `payer_insufficient_balance` | Payin | The customer's Mobile Money balance is too low. | Ask the customer to top up, then create a new payin. |
-| `payer_declined` | Payin | The customer refused the payment. | Create a new payin if the customer wants to retry. |
-| `payer_timeout` | Payin | The customer didn't approve the payment in time. | Create a new payin. |
-| `invalid_account` | Payin, payout | The number or account doesn't exist. | Check the number or account details. |
-| `recipient_limit_exceeded` | Payout | The recipient's account has reached its limit. | Send a smaller amount, or retry later. |
-| `provider_error` | Payin, payout | The operator returned an error, or didn't say why the payment failed. | Retry later, or use another network. |
+| `failureCode` | Applies to | What happened | What to do | `failureReason` |
+| --- | --- | --- | --- | --- |
+| `payer_insufficient_balance` | Payin | The customer's Mobile Money balance is too low. | Ask the customer to top up, then create a new payin. | Solde du payeur insuffisant. |
+| `payer_declined` | Payin | The customer refused or abandoned the payment. | Create a new payin if the customer wants to retry. | Le payeur a refusé le paiement. |
+| `payer_timeout` | Payin | The customer didn't approve the payment in time. | Create a new payin. | Le payeur n'a pas validé le paiement à temps. |
+| `payer_authentication_failed` | Payin | The customer entered a wrong PIN or one-time code with the operator. | Create a new payin; the customer must enter the right PIN or code. | Code PIN ou OTP incorrect. |
+| `invalid_account` | Payin, payout | The number or account doesn't exist, or is inactive. | Check the number or account details. | Numéro ou compte inexistant ou inactif. |
+| `recipient_limit_exceeded` | Payout | The recipient's account has reached its limit. | Send a smaller amount, or retry later. | Plafond du compte bénéficiaire atteint. |
+| `provider_error` | Payin, payout | The operator returned an error, or didn't say why the payment failed. | Retry later, or use another network. | Le paiement n'a pas pu être traité par l'opérateur. Réessayez plus tard. |
 
 <Warning>
   How precise the code is depends on what the operator reports: some operators say why a payment failed, others don't. When they don't, you get `provider_error`, in sandbox and in production alike. Always handle `provider_error` as a generic failure.
 
-  `failureCode` is `null` on payments that failed before failure codes were introduced, and on payouts rejected by KryptaPay's review — `failureReason` explains why.
+  `failureCode` is `null` on some payments that failed before failure codes were introduced, and on payouts rejected by KryptaPay's review: `failureReason` then holds the reason given by our team.
 </Warning>
 
 To trigger each failure code in sandbox, use the [sandbox test numbers](/testing).

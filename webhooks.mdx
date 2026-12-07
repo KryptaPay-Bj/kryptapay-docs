@@ -204,7 +204,7 @@ For a deposit, `credited_amount` is what reached your wallet: `confirmed_amount`
 
 Every payin and payout event also carries `external_ref` and `metadata`: the `externalRef` and `metadata` you sent when creating the payment, unchanged, or `null` if you sent none. Use them to find the matching order on your side. See [Your own reference and metadata](/payouts#your-own-reference-and-metadata).
 
-`failure_code` is a stable code you can branch on (see [Failure codes](/errors#failure-codes)); it's `provider_error` when the operator doesn't say why the payment failed. `failure_reason` is human-readable text.
+`failure_code` is a stable code you can branch on (see [Failure codes](/errors#failure-codes)); it's `provider_error` when the operator doesn't say why the payment failed. `failure_reason` is the standard French label of that code, safe to show to your customer.
 
 ---
 

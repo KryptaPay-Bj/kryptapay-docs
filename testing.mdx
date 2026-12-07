@@ -31,6 +31,7 @@ Use them as `customer.msisdn` in [Create a payin](/api-reference/payins/create).
 | `000025` | Code required: `otpRequired` is `true`. Send `123456` to [Confirm a payin with a code](/api-reference/payins/confirm-otp); any other code returns `otp_failed`. | `PAYIN_RECEIVED` |
 | `000026` | Stays `PENDING` forever | none |
 | `000029` | Rejected immediately with `422 network_unavailable` | none |
+| `000030` | `FAILED` after ~5 s — `payer_authentication_failed` | `PAYIN_FAILED` |
 
 Example — a payin the customer declines:
 
