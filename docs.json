@@ -53,6 +53,53 @@
         ]
       },
       {
+        "tab": "Dashboard",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "dashboard/introduction",
+              "dashboard/sign-in",
+              "dashboard/company-verification",
+              "dashboard/home"
+            ]
+          },
+          {
+            "group": "Money",
+            "pages": [
+              "dashboard/wallets",
+              "dashboard/receive-funds",
+              "dashboard/virtual-accounts",
+              "dashboard/payments",
+              "dashboard/exchange",
+              "dashboard/transactions"
+            ]
+          },
+          {
+            "group": "Management",
+            "pages": [
+              "dashboard/beneficiaries",
+              "dashboard/invoices"
+            ]
+          },
+          {
+            "group": "Settings",
+            "pages": [
+              "dashboard/team",
+              "dashboard/security",
+              "dashboard/limits-and-fees",
+              "dashboard/developers"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "dashboard/support"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "API reference",
         "groups": [
           {

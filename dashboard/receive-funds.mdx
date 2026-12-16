@@ -1,0 +1,75 @@
+---
+title: "Receive funds"
+description: "Fund a wallet by Mobile Money, bank transfer, stablecoin or GIMAC."
+---
+
+Start from **Wallets**: find the currency you want to fund and select **Receive**. The methods depend on the currency.
+
+| Method | Currencies | When your wallet is credited |
+| --- | --- | --- |
+| [Mobile Money](#mobile-money) | `XOF`, `XAF`, `NGN`, `GHS`, `CDF` | Automatically, once the operator confirms |
+| [Bank transfer](#bank-transfer) | `XOF`, `XAF`, `NGN`, `GHS`, `CDF`, `EUR`, `USD` | After our team checks the transfer |
+| [Stablecoin](#stablecoin) | `USDC`, `USDT` | After our team checks the transaction |
+| [GIMAC QR code](#gimac-qr-code) | `XAF` | After our team checks the payment |
+
+<Note>
+  **Receive funds** in the menu opens the methods for `XOF`. For another currency, start from its wallet.
+</Note>
+
+All roles except **Read only** and **Developer** can declare a deposit.
+
+## Mobile Money
+
+1. Choose the operator and enter the Mobile Money number to charge.
+2. Enter the amount, the depositor's name and an email for the receipt.
+3. Select **Pay now**.
+4. Confirm the payment on the phone with the operator's secret code. Depending on the operator, you may instead enter a payment code, scan a QR code or open a payment link. You can share that link with the person who pays.
+
+The page updates when the operator confirms, and your wallet is credited. If the payment isn't confirmed, you can try again.
+
+## Bank transfer
+
+<Steps>
+  <Step title="Choose the country you transfer from">
+    The dashboard shows the KryptaPay accounts you can send to. If there is none for your country, open a support ticket.
+  </Step>
+  <Step title="Make the transfer from your bank">
+    Copy the bank details exactly as shown.
+  </Step>
+  <Step title="Declare it">
+    Select the account you used, enter the amount transferred and attach the proof of transfer (PDF, JPG or PNG, 10 MB at most). Select **Submit**.
+  </Step>
+</Steps>
+
+You get a ticket number. Quote it if you contact support about this deposit.
+
+<Warning>
+  Copy the bank details from the dashboard for each transfer. Don't reuse details from an old email or document.
+</Warning>
+
+## Stablecoin
+
+1. Choose the stablecoin (`USDC` or `USDT`) and the network: Ethereum, Polygon or Tron.
+2. Copy the address and send your funds to it.
+3. Enter the amount sent and the transaction hash (`0x…` or `T…`), then select **Submit**.
+
+<Warning>
+  Send only the selected stablecoin, on the selected network. Anything else sent to the address is lost.
+</Warning>
+
+## GIMAC QR code
+
+Pay from a bank or Mobile Money app connected to GIMAC in the CEMAC zone: Cameroon, Congo, Gabon, Chad, Central African Republic or Equatorial Guinea. The method appears only when it is available.
+
+1. Choose the country of the account you pay from and enter the amount. The dashboard shows the GIMAC fee and what your wallet will receive.
+2. In your app, scan the QR code or enter the merchant code.
+3. Pay **exactly** the amount shown and put the **reference** in the payment description.
+4. Optionally, attach a screenshot of the payment to speed up the check.
+
+<Warning>
+  If the time to pay runs out after you have paid, don't pay again. Our team checks the payment and credits your wallet.
+</Warning>
+
+## Using the API instead
+
+To charge your customers from your own application, see [Collect payments](/payins). To declare deposits with an API key, see [Deposits](/deposits).

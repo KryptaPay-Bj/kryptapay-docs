@@ -1,0 +1,87 @@
+---
+title: "Make a payment"
+description: "Pay on Mobile Money, a bank account or a stablecoin address, and follow the payment to the end."
+---
+
+<Info>
+  Only the account **owner** can make payments. Other roles can follow them in **Payments** and **Transactions**.
+</Info>
+
+## Before you start
+
+- Your company is [verified](/dashboard/company-verification).
+- Your [payment code](/dashboard/security#payment-code) is set.
+- For a **bank** or **stablecoin** payment, you need an approved [beneficiary](/dashboard/beneficiaries) with an account in the right currency, and an [invoice](/dashboard/invoices) to settle.
+
+| Channel | Beneficiary | Invoice |
+| --- | --- | --- |
+| **Mobile Money** | Optional: you can type the phone number | No |
+| **Bank** | Required | Required |
+| **Stablecoin** | Required | Required |
+
+## Create the payment
+
+<Steps>
+  <Step title="Choose the channel">
+    Open **New payment** and select **Mobile Money**, **Bank** or **Stablecoin**.
+  </Step>
+  <Step title="Enter the details">
+    Choose the network, the wallet to pay from, the amount and the recipient. For a bank or stablecoin payment, also select the invoice.
+
+    The dashboard shows the network fee and the total debited. The fee is added to the amount: the beneficiary receives the amount you entered.
+  </Step>
+  <Step title="Review">
+    Check every line, then tick the box confirming you have verified the beneficiary and the amount.
+  </Step>
+  <Step title="Confirm">
+    Select **Confirm payment** and enter your payment code, or the code from your authenticator app if you chose that method.
+  </Step>
+</Steps>
+
+<Warning>
+  Check the beneficiary and the amount carefully. You can't cancel a payment from the dashboard once it is launched.
+</Warning>
+
+## If your balance is too low
+
+The dashboard tells you how much is missing. You can:
+
+- Select **Send the maximum possible** to pay what the wallet allows after the fee.
+- For a bank or stablecoin payment, select **Convert to…** to convert from another wallet.
+
+Funds converted into a currency other than a stablecoin can be paid out 24 hours after the conversion. The dashboard shows the exact date.
+
+## Follow the payment
+
+A window shows the progress. You can close it with **Continue in background**: the payment continues.
+
+| What you see | What it means |
+| --- | --- |
+| **Awaiting approval** | The funds are reserved and our team is reviewing the payment. |
+| **Security check in progress** | Our compliance team is reviewing the payment. You have nothing to do, and you get an email once it is approved. |
+| **Sent to the network** | The operator accepted the payment and is routing it. |
+| **Payment received by the recipient** | The payment is complete. |
+| **Payment failed** or **Payment cancelled** | The funds are back in your wallet. |
+| **Payment refunded** | The recipient sent the funds back, and your wallet is credited. |
+
+Bank and stablecoin payments are always reviewed by our team before they are sent. Mobile Money payments can be reviewed too.
+
+From the payment's page you can copy its reference and download a PDF receipt.
+
+## Protection against double payments
+
+- **Same payment within a minute** — an identical payment (same recipient, amount, currency and network) is refused for 60 seconds.
+- **Payment already pending** — if another payment to the same recipient isn't finished, a warning shows its reference. Check its status first: if both go through, the recipient is paid twice. You can still send after ticking the confirmation.
+- **Payment open in another tab** — you can't confirm a second payment until the first one is done.
+
+## Common blocks
+
+| Message | What to do |
+| --- | --- |
+| **Payment code required** | Set your code in [Security](/dashboard/security#payment-code). |
+| **Required documents missing** | Add the trade register extract and the manager's ID to the [beneficiary](/dashboard/beneficiaries). |
+| **Beneficiary verification not complete** | The beneficiary must finish the [verification](/dashboard/beneficiaries#verification-for-eur-and-usd) before being paid in `EUR` or `USD`. |
+| The beneficiary isn't in the list | It is still pending or was rejected, or it has no account for this channel. |
+| A Mobile Money operator isn't in the list | It is unavailable for payouts at the moment. Try later or use another channel. |
+
+To send payments from your own application, see [Send payouts](/payouts).

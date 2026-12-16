@@ -1,0 +1,58 @@
+---
+title: "Team and roles"
+description: "Invite members and choose what each one can do."
+---
+
+Manage access in **Settings → Team**. Only owners and administrators can open this page.
+
+## Roles
+
+| Permission | Owner | Administrator | Finance | Operator | Developer | Read only |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: |
+| View balances and transactions | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Create payments | ✅ | | | | | |
+| Declare deposits | ✅ | ✅ | ✅ | ✅ | | |
+| Manage beneficiaries | ✅ | ✅ | ✅ | ✅ | | |
+| Manage invoices | ✅ | ✅ | ✅ | ✅ | | |
+| Convert currencies | ✅ | ✅ | ✅ | | | |
+| Request virtual accounts | ✅ | ✅ | ✅ | | | |
+| Live API keys and webhooks | ✅ | ✅ | | | | |
+| Sandbox API keys and webhooks | ✅ | ✅ | | | ✅ | |
+| Submit the KYB file | ✅ | ✅ | | | | |
+| Manage the team | ✅ | ✅ | | | | |
+| Edit company settings | ✅ | ✅ | | | | |
+
+The same table is shown at the bottom of the **Team** page, with your own role marked.
+
+<Tip>
+  Give each person the smallest role they need. Use **Developer** for an integrator: they manage sandbox keys on the test dashboard and can only view the rest.
+</Tip>
+
+## Invite a member
+
+1. Select **+ Add a member**.
+2. Enter their business email and choose a role. You can't give a role higher than your own.
+3. Select **Send invitation**.
+
+They receive an email with a link valid for 7 days.
+
+### Pending invitations
+
+Invitations that haven't been accepted appear in the members list.
+
+- **Resend** sends a new link, valid for 7 days. The previous link stops working.
+- **Revoke** cancels the invitation.
+
+## Change a role
+
+Choose the new role in the member's row. It is saved immediately. You can't change your own role, or the role of someone above you.
+
+## Remove a member
+
+1. Select **Remove** in the member's row.
+2. Add a reason if you want it included in the email they receive.
+3. Confirm. They lose access immediately.
+
+<Note>
+  An organization must always keep at least one owner. The last owner can't be removed or given another role.
+</Note>
