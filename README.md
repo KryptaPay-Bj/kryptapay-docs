@@ -7,6 +7,7 @@ Public developer documentation for the KryptaPay API, built with [Mintlify](http
 | Path | Content |
 | --- | --- |
 | `*.mdx` | Guides (quickstart, authentication, payins, payouts, webhooks…) |
+| `dashboard/` | User guide of the client dashboard (kryptapay-web), in its own tab |
 | `api-reference/` | API reference pages: one stub per endpoint (`openapi: METHOD /path`) plus the introduction |
 | `openapi.json` | Public OpenAPI spec — **generated, do not edit by hand** |
 | `scripts/openapi.config.mjs` | Which endpoints are public, plus their descriptions and examples |

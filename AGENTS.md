@@ -2,7 +2,7 @@
 
 ## About this project
 
-- Public developer docs for the KryptaPay API, built on [Mintlify](https://mintlify.com).
+- Public developer docs for the KryptaPay API and user guide of the client dashboard, built on [Mintlify](https://mintlify.com).
 - Pages are MDX files with YAML frontmatter; navigation, theme and redirects live in `docs.json`.
 - `openapi.json` is **generated** by `npm run openapi` from the kryptapay-api internal spec. Never edit it by hand: change `scripts/openapi.config.mjs` and regenerate. See `README.md`.
 
@@ -26,7 +26,9 @@
 
 ## Content boundaries
 
-- Document only what an API-key integration can use. Dashboard-only, admin and internal routes stay out.
+- API guides and API reference: document only what an API-key integration can use. Dashboard-only, admin and internal routes stay out.
+- `dashboard/` is the user guide of the client dashboard (kryptapay-web). It describes screens, never routes. Use the exact English labels of `kryptapay-web/messages/en.json`, and document a screen only once it is on `main` in kryptapay-web. The back-office (kryptapay-admin) stays out.
+- In `dashboard/`, keep the dashboard's own words (**Deposit**, **Withdrawal**, **Payment**) when naming what the user sees. The role table in `dashboard/team.mdx` mirrors `kryptapay-api/src/lib/permissions.ts`.
 - Don't expose provider/aggregator names, `providerRef`, routing flags or internal infrastructure.
 - Every behavior stated must match kryptapay-api. Check the route code before documenting a status code, error code or limit.
 - Never explain internal business reasons. Example: funds from a conversion into a fiat currency can be paid out 24 hours later ("available for payout on …"); the docs state the rule, never why.

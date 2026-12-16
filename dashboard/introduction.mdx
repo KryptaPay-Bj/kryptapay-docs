@@ -1,0 +1,62 @@
+---
+title: "KryptaPay Dashboard"
+description: "Manage your wallets, payments, team and integration in one place, without writing code."
+---
+
+The [KryptaPay Dashboard](https://dashboard.krypta-pay.com/app/dashboard) is where your team follows balances, receives funds, pays beneficiaries and manages access. It works on the same wallets and transactions as the API: a payout created with an API key appears in the dashboard.
+
+<CardGroup cols={2}>
+  <Card title="Follow your balances" icon="wallet" href="/dashboard/wallets">
+    See what is available and what is reserved, in each currency.
+  </Card>
+  <Card title="Receive funds" icon="inbox-arrow-down" href="/dashboard/receive-funds">
+    Fund a wallet by Mobile Money, bank transfer, stablecoin or GIMAC.
+  </Card>
+  <Card title="Make a payment" icon="inbox-arrow-up" href="/dashboard/payments">
+    Pay on Mobile Money, a bank account or a stablecoin address.
+  </Card>
+  <Card title="Find a transaction" icon="magnifying-glass" href="/dashboard/transactions">
+    Filter your history, download receipts and statements.
+  </Card>
+  <Card title="Manage your team" icon="users" href="/dashboard/team">
+    Invite members and choose what each one can do.
+  </Card>
+  <Card title="Set up your integration" icon="code" href="/dashboard/developers">
+    Create API keys, webhooks and an IP allowlist.
+  </Card>
+</CardGroup>
+
+## First steps
+
+<Steps>
+  <Step title="Get your account">
+    Accounts are opened by our team. [Request a business account](https://krypta-pay.com/inscription), then follow the email you receive.
+  </Step>
+  <Step title="Sign in and turn on 2FA">
+    Two-factor authentication is required for every user. See [Sign in](/dashboard/sign-in).
+  </Step>
+  <Step title="Get your company verified">
+    Payments and conversions stay blocked until your [KYB file](/dashboard/company-verification) is approved.
+  </Step>
+  <Step title="Set your payment code">
+    The account owner needs it to confirm payments. See [Security](/dashboard/security#payment-code).
+  </Step>
+  <Step title="Invite your team">
+    Give each person their own access, with the right [role](/dashboard/team#roles).
+  </Step>
+</Steps>
+
+## Test and production
+
+There are two separate dashboards. The badge at the top of every page tells you which one you are on.
+
+| Dashboard | Badge | API keys you create there |
+| --- | --- | --- |
+| [test.dashboard.krypta-pay.com](https://test.dashboard.krypta-pay.com) | **Test** | Sandbox (`kp_sandbox_…`) |
+| [dashboard.krypta-pay.com](https://dashboard.krypta-pay.com) | **Production** | Live (`kp_live_…`) |
+
+Balances, transactions, keys and webhooks are not shared between them.
+
+## Language
+
+The dashboard is available in English and French. Change the language with the selector at the top of the page. This guide uses the English labels.

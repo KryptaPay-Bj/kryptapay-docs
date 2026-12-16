@@ -1,0 +1,53 @@
+---
+title: "Transactions and statements"
+description: "Search your history, understand statuses, and download receipts and statements."
+---
+
+**Transactions** lists every movement on your wallets, from the dashboard and from the API, 50 per page.
+
+## Filter the list
+
+Select **Filter**, choose a type, a status or both, then select **Apply**. Remove a filter with the cross next to its name.
+
+| Type | What it is |
+| --- | --- |
+| **Deposit** | Money received in a wallet. |
+| **Withdrawal** | A payment you sent. |
+| **Exchange** | A conversion between two wallets. |
+| **Transfer** | A movement between your own wallets. |
+| **Fee** | A fee charged separately. |
+| **Refund** | Money returned. |
+
+When a network fee was taken from a deposit, the row shows the amount paid, the fee and the net amount credited.
+
+## Statuses
+
+| Status | What it means | Final |
+| --- | --- | :-: |
+| **Pending** | Created, and waiting for approval, review or confirmation. | |
+| **Processing** | Sent to the network, waiting for its answer. | |
+| **Completed** | Done. | ✅ |
+| **Failed** | Not completed. For a payment, the reserved funds are released. | ✅ |
+| **Cancelled** | Stopped before being sent. The reserved funds are released. | ✅ |
+| **Refunded** | Returned after completion. | ✅ |
+
+## Download a receipt
+
+Select **Receipt** at the end of a row to open the PDF.
+
+## Download a statement
+
+1. In **Transactions**, select **Download my statements**.
+2. Choose the period: this month, the last 30 days, 3 months or 12 months, since your account was created, or your own dates.
+3. Choose the operation type and the payment method if you need only part of your history.
+4. Select **Download the PDF statement**, or **CSV** or **Excel** for a spreadsheet.
+
+<Note>
+  A statement or export holds up to 5,000 operations. If you have more, download several shorter periods.
+</Note>
+
+<Tip>
+  The **CSV** and **Excel** buttons on the **Transactions** page ignore the filters of the list. To export a period or a type, use **Download my statements**.
+</Tip>
+
+To read your history from your own application, see [List transactions](/api-reference/transactions/list).

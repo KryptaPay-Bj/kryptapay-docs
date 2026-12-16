@@ -1,0 +1,72 @@
+---
+title: "Beneficiaries"
+description: "Save the companies and people you pay, and get them approved."
+---
+
+A **beneficiary** is a company or a person you pay, saved with one or more payment accounts. You manage them in **Counterparties**. All roles except **Read only** and **Developer** can add and edit them.
+
+## Add a beneficiary
+
+<Steps>
+  <Step title="Choose company or individual">
+    Open **Add counterparty**. You can't change this choice after the beneficiary is saved.
+
+    | | Accounts allowed | Documents |
+    | --- | --- | --- |
+    | **A company** | Bank, Mobile Money and stablecoin | Trade register extract (RCCM or Kbis) and the manager's ID are required |
+    | **An individual** | `EUR` and `USD` bank accounts only | None: our payment partner verifies their identity |
+  </Step>
+  <Step title="Enter their information">
+    Use the legal name exactly as registered. For an `EUR` or `USD` account, the email matters: the verification link is sent there.
+  </Step>
+  <Step title="Add their payment accounts">
+    Select **Add an account** for each one. A beneficiary can hold several accounts, but only one for each type and currency.
+  </Step>
+  <Step title="Attach the documents, then save">
+    Select **Save beneficiary**.
+  </Step>
+</Steps>
+
+<Warning>
+  For a stablecoin account, make sure the address matches the selected network. Funds sent on the wrong network are lost.
+</Warning>
+
+## Approval
+
+Our team reviews every new beneficiary. You can pay a beneficiary once it is **Approved**.
+
+| Status | What it means |
+| --- | --- |
+| **Pending** | Waiting for our approval. You can't pay this beneficiary yet. |
+| **Approved** | You can pay this beneficiary. |
+| **Rejected** | You can't pay this beneficiary. Contact support if you need an explanation. |
+| **Blocked** | Payments to this beneficiary are blocked. |
+| **Docs required** | The trade register extract or the manager's ID is missing. Payments are blocked until you add it. |
+
+<Note>
+  Any change to a beneficiary sends it back for approval. You can't pay it until it is approved again.
+</Note>
+
+## Verification for EUR and USD
+
+A beneficiary with an `EUR` or `USD` bank account must also be verified by our payment partner. We email them a link to:
+
+1. Accept the partner's terms of service.
+2. Verify their identity, or their company and its beneficial owners.
+
+Their `EUR` and `USD` accounts can be paid only when both steps are done. Open the beneficiary to see where they are:
+
+| Badge | What it means |
+| --- | --- |
+| **Verification not started** | They haven't begun. Send them the link. |
+| **Verification pending** | They started but haven't finished. |
+| **Verification under review** | The partner is checking what they sent. |
+| **Action required** | The partner needs more information from them. |
+| **Terms to accept** | Their identity is verified, but they still have to accept the terms. |
+| **Name check** | They were already verified under another name. Our team is confirming it is the same person or company. |
+| **Verified** | Their `EUR` and `USD` accounts can be paid. |
+| **Verification rejected** or **suspended** | Their `EUR` and `USD` accounts can't be paid. |
+
+If they lost the email, select **Resend the link**. Only the latest link works, and you must wait 10 minutes between two sends.
+
+To manage beneficiaries from your own application, see [Beneficiaries](/beneficiaries) in the API guides.
