@@ -72,7 +72,7 @@
       "post": {
         "operationId": "createPayin",
         "summary": "Create a payin",
-        "description": "Charges a customer's Mobile Money wallet directly. Depending on the operator, the response tells you what the customer must do next:\n\n- **Phone prompt** (most operators) — `checkoutUrl` is `null`; the customer approves on their phone with their PIN.\n- **Operator redirect** (e.g. Wave, Djamo, Orange Money Senegal) — redirect the customer to `checkoutUrl`; they come back to your `redirectUrl`.\n- **Code** (Orange Money Côte d'Ivoire and Burkina Faso) — `otpRequired` is true: show `otpInstructions` and send the code to [Confirm a payin with a code](/api-reference/payins/confirm-otp).\n\nThe payin starts as `PENDING`; listen for the `PAYIN_RECEIVED` / `PAYIN_FAILED` webhooks or poll [Get a payin](/api-reference/payins/get).\n\nIn sandbox the payin is simulated: the customer number chooses the outcome. See [Test in sandbox](/testing).\n\n**API key scope:** `payins:write`",
+        "description": "Charges a customer's Mobile Money wallet directly. Depending on the operator, the response tells you what the customer must do next:\n\n- **Phone prompt** (most operators) — `checkoutUrl` is `null`; the customer approves on their phone with their PIN.\n- **Operator redirect** (e.g. Wave, Djamo, Orange Money Senegal) — redirect the customer to `checkoutUrl`; they come back to your `redirectUrl`.\n- **Code** (Orange Money Côte d'Ivoire and Burkina Faso) — `otpRequired` is true: show `otpInstructions` and send the code to [Confirm a payin with a code](/api-reference/payins/confirm-otp).\n\nThe payin starts as `PENDING`; listen for the `PAYIN_RECEIVED` / `PAYIN_FAILED` webhooks or poll [Get a payin](/api-reference/payins/get).\n\nWhen the operator can't start the payin, the response still carries its reference in `error.details.reference` ([what to do](/payins#if-the-payin-cant-be-started)):\n\n- `502 payin_unavailable` — refused, the customer was not charged. The payin is `FAILED`.\n- `504 provider_timeout` — no definite answer, the customer may have received the request. The payin stays `PENDING` until its final status. Don't retry automatically.\n\nIn sandbox the payin is simulated: the customer number chooses the outcome. See [Test in sandbox](/testing).\n\n**API key scope:** `payins:write`",
         "tags": [
           "Payins"
         ],
@@ -309,6 +309,9 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "422": {
             "$ref": "#/components/responses/ValidationError"
           },
@@ -317,6 +320,9 @@
           },
           "502": {
             "$ref": "#/components/responses/UpstreamUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamTimeout"
           }
         }
       }
@@ -325,7 +331,7 @@
       "post": {
         "operationId": "confirmPayinOtp",
         "summary": "Confirm a payin with a code",
-        "description": "Completes a payin whose creation returned `otpRequired: true` (e.g. Orange Money Côte d'Ivoire and Burkina Faso).\nShow the customer `otpInstructions`, collect the code they generate on their phone, then send it here.\n\nOn success the payin moves to `PROCESSING`; the final result arrives by webhook. Errors: `bad_status` (payin no longer `PENDING`), `otp_unsupported` (this payin doesn't use a code), `otp_failed` (wrong code or refused by the operator — let the customer generate a new code and retry).\n\n**API key scope:** `payins:write`",
+        "description": "Completes a payin whose creation returned `otpRequired: true` (e.g. Orange Money Côte d'Ivoire and Burkina Faso).\nShow the customer `otpInstructions`, collect the code they generate on their phone, then send it here.\n\nOn success the payin moves to `PROCESSING`; the final result arrives by webhook. Errors: `bad_status` (payin no longer `PENDING`), `otp_unsupported` (this payin doesn't use a code), `otp_failed` (wrong code or refused by the operator — let the customer generate a new code and retry).\n\n`504 provider_timeout`: the operator gave no definite answer, so the payment may have been approved. The payin moves to `PROCESSING` and its final result arrives by webhook. Don't send the code again.\n\n**API key scope:** `payins:write`",
         "tags": [
           "Payins"
         ],
@@ -426,6 +432,9 @@
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamTimeout"
           }
         }
       }
@@ -2988,6 +2997,35 @@
                         "frozen": {
                           "type": "boolean",
                           "description": "True when the payout is on hold for compliance review. It stays PENDING until cleared; do not resubmit it."
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "pending_payout_same_recipient"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "references": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "message",
+                              "references"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -10661,6 +10699,9 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "422": {
             "$ref": "#/components/responses/ValidationError"
           },
@@ -10669,6 +10710,9 @@
           },
           "502": {
             "$ref": "#/components/responses/UpstreamUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/UpstreamTimeout"
           }
         }
       }
@@ -10798,7 +10842,7 @@
         }
       },
       "UpstreamUnavailable": {
-        "description": "The payment operator could not process the request. Retry with backoff or use another network.",
+        "description": "The payment operator refused or could not process the request. Nothing was charged. On a payin, `error.details.reference` is the `FAILED` payin; retry with a new request or use another network.",
         "content": {
           "application/json": {
             "schema": {
@@ -10809,6 +10853,23 @@
               "error": {
                 "code": "payin_unavailable",
                 "message": "Le paiement Mobile Money est momentanément indisponible."
+              }
+            }
+          }
+        }
+      },
+      "UpstreamTimeout": {
+        "description": "The operator gave no definite answer: the customer may have received the payment request. The payin stays open under `error.details.reference` and its final status arrives by webhook or [Get a payin](/api-reference/payins/get). Do not retry automatically.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": {
+                "code": "provider_timeout",
+                "message": "L'operateur n'a pas repondu a temps. Verifiez votre telephone avant de reessayer : une demande de paiement a pu etre envoyee."
               }
             }
           }
