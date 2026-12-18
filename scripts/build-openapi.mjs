@@ -114,7 +114,8 @@ const errorResponses = {
   404: ['NotFound', 'The resource does not exist or belongs to another account.', 'not_found', 'Payout not found'],
   409: ['Conflict', 'The resource is not in a state that allows this action.', 'bad_status', 'Cannot cancel in status PROCESSING'],
   422: ['ValidationError', 'The request failed validation or a business rule. See `error.code` and, for `validation_error`, `error.details.fieldErrors`.', 'validation_error', 'amount: Invalid amount'],
-  502: ['UpstreamUnavailable', 'The payment operator could not process the request. Retry with backoff or use another network.', 'payin_unavailable', 'Le paiement Mobile Money est momentanément indisponible.'],
+  502: ['UpstreamUnavailable', 'The payment operator refused or could not process the request. Nothing was charged. On a payin, `error.details.reference` is the `FAILED` payin; retry with a new request or use another network.', 'payin_unavailable', 'Le paiement Mobile Money est momentanément indisponible.'],
+  504: ['UpstreamTimeout', 'The operator gave no definite answer: the customer may have received the payment request. The payin stays open under `error.details.reference` and its final status arrives by webhook or [Get a payin](/api-reference/payins/get). Do not retry automatically.', 'provider_timeout', "L'operateur n'a pas repondu a temps. Verifiez votre telephone avant de reessayer : une demande de paiement a pu etre envoyee."],
   429: ['RateLimited', 'Too many requests. Wait for the number of seconds in the `retry-after` header.', 'rate_limited', 'Rate limit exceeded, retry in 1 minute'],
 }
 

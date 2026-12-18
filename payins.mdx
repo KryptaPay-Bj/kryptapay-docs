@@ -58,9 +58,7 @@ Save the `reference` with your order. A `201` means the payin was **started**, n
 
 While a payin with a given `externalRef` is pending, processing, completed or refunded, a new payin with the same `externalRef` is refused with `409 external_ref_taken`, before the customer is charged. Once that payin has `FAILED` or been `CANCELLED`, the customer can retry with the same `externalRef`. The rule applies per environment, separately from [payouts](/payouts#your-own-reference-and-metadata).
 
-<Note>
-  Send one payin at a time per `externalRef`. If two requests with the same `externalRef` arrive at the same moment, the second payin can still go through: it is then recorded with `externalRef: null`.
-</Note>
+The `externalRef` is reserved as soon as the request is received. If two requests with the same `externalRef` arrive at the same moment, the second is refused with `409 external_ref_taken`, and its customer is not charged.
 
 <Info>
   `network` and `customer.msisdn` are required. The number accepts local or international format (`97000000`, `22997000000` or `+22997000000`).
@@ -76,6 +74,34 @@ While a payin with a given `externalRef` is pending, processing, completed or re
   `POST /v1/payins/checkout`, the former name of this endpoint, is deprecated and **will no longer accept direct charge payins from 1 January 2027**. Until then it behaves exactly like `POST /v1/payins`, and its responses carry a `Deprecation: true` header. Switch your integration to `POST /v1/payins` before that date: only the URL changes, the request and response stay the same.
 
   Despite its name, `checkoutUrl` is not a KryptaPay checkout page: it is only set when the operator needs the customer to approve on its own page.
+</Warning>
+
+### If the payin can't be started
+
+When the operator can't start the payin, you get an error instead of a `201`. The payin still exists: its reference is in `error.details.reference`, with your `externalRef` and `metadata`. Save it like a successful reference.
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "provider_timeout",
+    "message": "L'operateur n'a pas repondu a temps. Verifiez votre telephone avant de reessayer : une demande de paiement a pu etre envoyee.",
+    "details": {
+      "reference": "tx_3Jk9QwErTy7uIoPa2Sd",
+      "externalRef": "ORDER-1042",
+      "metadata": { "customerId": "C-501", "channel": "mobile-app" }
+    }
+  }
+}
+```
+
+| Status | Code | The customer | The payin | What to do |
+| --- | --- | --- | --- | --- |
+| `502` | `payin_unavailable` | Was not charged. | `FAILED`, final. | Create a new payin, possibly on another network. You can reuse the same `externalRef`. |
+| `504` | `provider_timeout` | May have received the payment request. | `PENDING`, still followed. | Don't retry automatically. Wait for the webhook, or check [Get a payin](/api-reference/payins/get), before offering a new attempt. |
+
+<Warning>
+  After a `504`, the customer can still pay. If they do, the payin moves to `COMPLETED` and you receive `PAYIN_RECEIVED`. A new payin created meanwhile could charge them twice.
 </Warning>
 
 ## 2. The customer approves
@@ -119,6 +145,8 @@ Some operators — currently Orange Money Côte d'Ivoire (`ORANGE_CI`) and Burki
 3. The payin moves to `PROCESSING`; continue with the webhook below.
 
 If you get `otp_failed`, the code was wrong or the operator refused the payment: let the customer generate a new code and try again.
+
+If you get `504 provider_timeout`, the operator gave no definite answer: the payment may have been approved. The payin moves to `PROCESSING`. Don't send the code again; wait for the webhook.
 
 <Note>
   In sandbox, a customer number ending in `000025` asks for a code, and `123456` confirms it. See [Test in sandbox](/testing) for every outcome you can trigger.

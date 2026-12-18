@@ -32,7 +32,9 @@ Every error uses the same envelope. Branch on `error.code` — it is stable. `er
 | `413` | Request body larger than 1 MB | No |
 | `422` | Validation error or business rule (see codes below) | No — fix the request |
 | `429` | Rate limit exceeded | Yes — after `retry-after` seconds |
-| `5xx` | Server or upstream error | Yes — with backoff |
+| `502` | The operator refused or couldn't process the request. Nothing was charged. | Yes — with backoff, or on another network |
+| `504` | The operator gave no definite answer. On a payin, the payment may still go through. | **No** — follow the payin in `error.details.reference` first ([details](/payins#if-the-payin-cant-be-started)) |
+| `5xx` (other) | Server error | Yes — with backoff |
 
 ## Validation errors
 
@@ -88,7 +90,8 @@ A body that fails validation (missing or invalid field, wrong type, unmet cross-
 | `otp_failed` | 422 | Wrong payin code, or the operator refused the payment. | Let the customer generate a new code and retry. |
 | `otp_unsupported` | 422 | The payin doesn't use a confirmation code. | Don't call confirm-otp unless `otpRequired` was true. |
 | `rate_limited` | 429 | Too many requests for this key. | Wait `retry-after` seconds, then retry. |
-| `payin_unavailable` | 502 | The operator couldn't start the payin. | Retry with backoff, or use another network. |
+| `payin_unavailable` | 502 | The operator refused the payin; the customer was not charged. The payin in `details.reference` is `FAILED`. | Create a new payin, possibly on another network. |
+| `provider_timeout` | 504 | The operator gave no definite answer: the customer may have received the payment request. The payin in `details.reference` stays `PENDING` (`PROCESSING` after confirm-otp). | Don't retry automatically. Wait for its webhook or check its status. See [If the payin can't be started](/payins#if-the-payin-cant-be-started). |
 | `internal` | 500 | Unexpected server error. | Retry later; contact support if it persists. |
 
 ## Failure codes
@@ -110,6 +113,8 @@ Like `error.code`, branch on `failureCode`, never on the reason text.
 | Payment created | No | Yes, with status `FAILED` |
 | Where you get it | `error.code` in the HTTP response (4xx/5xx) | `failureCode` on the payin or payout, `failure_code` in the webhook |
 | Funds | Nothing reserved | Reserved payout funds are released |
+
+Exception: when a payin can't be started (`502 payin_unavailable` or `504 provider_timeout`), the payin is created anyway and its reference is in `error.details.reference`. After a `502` it is `FAILED`; after a `504` it stays open until its final status.
 
 The same kind of problem can come either way, depending on when it happens. Handle both: the error when you create the payment, and the `FAILED` status or webhook afterwards. Some codes look alike but mean different things:
 
