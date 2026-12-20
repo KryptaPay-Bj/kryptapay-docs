@@ -236,6 +236,11 @@ const gimacDepositExample = {
   feeBps: 200,
 }
 
+// Deposit response fields hidden from the reference. `payerPhone`,
+// `bankAccount` and `providerPaidAt` serve deposit channels that are not
+// published yet (see enumOnly on `POST /v1/deposits/`): hidden until they are.
+const DEPOSIT_DROP_RESPONSE = ['payerPhone', 'bankAccount', 'providerPaidAt']
+
 // Deposit fields that only some channels fill.
 const DEPOSIT_RESPONSE_FIELDS = {
   'response:ticketRef': 'Reference to quote to support. For `GIMAC`, the payer puts it in the payment description.',
@@ -275,8 +280,10 @@ export const operations = {
       'Charges a customer\'s Mobile Money wallet directly. Depending on the operator, the response tells you what the customer must do next:',
       '',
       '- **Phone prompt** (most operators) — `checkoutUrl` is `null`; the customer approves on their phone with their PIN.',
-      '- **Operator redirect** (e.g. Wave, Djamo, Orange Money Senegal) — redirect the customer to `checkoutUrl`; they come back to your `redirectUrl`.',
-      '- **Code** (Orange Money Côte d\'Ivoire and Burkina Faso) — `otpRequired` is true: show `otpInstructions` and send the code to [Confirm a payin with a code](/api-reference/payins/confirm-otp).',
+      '- **Operator redirect** (e.g. Wave, Djamo, Orange Money) — redirect the customer to `checkoutUrl`; they come back to your `redirectUrl`.',
+      '- **Code** (some Orange Money countries) — `otpRequired` is true: show `otpInstructions` and send the code to [Confirm a payin with a code](/api-reference/payins/confirm-otp).',
+      '',
+      'The case for a given network can change: always handle all three from the response, never decide from the network.',
       '',
       'The payin starts as `PENDING`; listen for the `PAYIN_RECEIVED` / `PAYIN_FAILED` webhooks or poll [Get a payin](/api-reference/payins/get).',
       '',
@@ -327,7 +334,7 @@ export const operations = {
     operationId: 'confirmPayinOtp',
     summary: 'Confirm a payin with a code',
     description: [
-      'Completes a payin whose creation returned `otpRequired: true` (e.g. Orange Money Côte d\'Ivoire and Burkina Faso).',
+      'Completes a payin whose creation returned `otpRequired: true` (some Orange Money countries).',
       'Show the customer `otpInstructions`, collect the code they generate on their phone, then send it here.',
       '',
       'On success the payin moves to `PROCESSING`; the final result arrives by webhook. Errors: `bad_status` (payin no longer `PENDING`), `otp_unsupported` (this payin doesn\'t use a code), `otp_failed` (wrong code or refused by the operator — let the customer generate a new code and retry).',
@@ -465,7 +472,8 @@ export const operations = {
     ].join('\n'),
     scope: 'payins:write',
     errors: [409, 422],
-    dropRequest: ['payerPhone'],
+    // payerEmail / redirectUrl serve a deposit channel not published yet.
+    dropRequest: ['payerPhone', 'payerEmail', 'redirectUrl'],
     enumOnly: { 'request:channel': ['BANK', 'STABLECOIN', 'GIMAC'], 'request:network': ['ETH', 'POLYGON', 'TRON'] },
     fields: {
       ...DEPOSIT_RESPONSE_FIELDS,
@@ -479,7 +487,7 @@ export const operations = {
       'request:txHash': '`STABLECOIN`: transaction hash. Replaces `proof` for stablecoin deposits.',
       'request:proof': 'Proof of the transfer (bank receipt, statement extract…), base64-encoded. Required for `BANK`, not needed for `GIMAC`. PDF, JPEG, PNG or WebP; the whole request must stay under 15 MB.',
     },
-    dropResponse: ['payerPhone'],
+    dropResponse: DEPOSIT_DROP_RESPONSE,
     requestExample: {
       channel: 'BANK',
       currency: 'XOF',
@@ -496,7 +504,7 @@ export const operations = {
     summary: 'List deposits',
     description: 'Your declared deposits, most recent first. Pass `nextCursor` as `cursor` to get the next page.',
     fields: DEPOSIT_LIST_FIELDS,
-    dropResponse: ['payerPhone'],
+    dropResponse: DEPOSIT_DROP_RESPONSE,
     responseExample: {
       ok: true,
       data: {
@@ -524,7 +532,7 @@ export const operations = {
     description: 'One deposit, by `id`, `reference` (`dep_…`) or `ticketRef` (`DEP-…`). Use it to confirm a `DEPOSIT_APPROVED` / `DEPOSIT_REJECTED` webhook, or poll it until KryptaPay has reviewed the deposit.',
     errors: [404],
     fields: { ...DEPOSIT_RESPONSE_FIELDS, 'param:id': 'Deposit id, `reference` or `ticketRef`.' },
-    dropResponse: ['payerPhone'],
+    dropResponse: DEPOSIT_DROP_RESPONSE,
     responseExample: {
       ok: true,
       data: { ...depositExample, status: 'APPROVED', confirmedAmount: '2500000', reviewedAt: '2026-11-19T14:12:00.000Z' },
@@ -538,7 +546,7 @@ export const operations = {
     scope: 'payins:write',
     errors: [404, 409, 422],
     fields: { ...DEPOSIT_RESPONSE_FIELDS, 'param:id': 'Deposit id, `reference` or `ticketRef`.' },
-    dropResponse: ['payerPhone'],
+    dropResponse: DEPOSIT_DROP_RESPONSE,
     requestExample: { proof: { filename: 'statement-extract.png', mimeType: 'image/png', base64: 'iVBORw0KGgo...' } },
     responseExample: { ok: true, data: depositExample },
   },

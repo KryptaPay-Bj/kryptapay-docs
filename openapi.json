@@ -72,7 +72,7 @@
       "post": {
         "operationId": "createPayin",
         "summary": "Create a payin",
-        "description": "Charges a customer's Mobile Money wallet directly. Depending on the operator, the response tells you what the customer must do next:\n\n- **Phone prompt** (most operators) — `checkoutUrl` is `null`; the customer approves on their phone with their PIN.\n- **Operator redirect** (e.g. Wave, Djamo, Orange Money Senegal) — redirect the customer to `checkoutUrl`; they come back to your `redirectUrl`.\n- **Code** (Orange Money Côte d'Ivoire and Burkina Faso) — `otpRequired` is true: show `otpInstructions` and send the code to [Confirm a payin with a code](/api-reference/payins/confirm-otp).\n\nThe payin starts as `PENDING`; listen for the `PAYIN_RECEIVED` / `PAYIN_FAILED` webhooks or poll [Get a payin](/api-reference/payins/get).\n\nIn sandbox the payin is simulated: the customer number chooses the outcome. See [Test in sandbox](/testing).\n\n**API key scope:** `payins:write`",
+        "description": "Charges a customer's Mobile Money wallet directly. Depending on the operator, the response tells you what the customer must do next:\n\n- **Phone prompt** (most operators) — `checkoutUrl` is `null`; the customer approves on their phone with their PIN.\n- **Operator redirect** (e.g. Wave, Djamo, Orange Money) — redirect the customer to `checkoutUrl`; they come back to your `redirectUrl`.\n- **Code** (some Orange Money countries) — `otpRequired` is true: show `otpInstructions` and send the code to [Confirm a payin with a code](/api-reference/payins/confirm-otp).\n\nThe case for a given network can change: always handle all three from the response, never decide from the network.\n\nThe payin starts as `PENDING`; listen for the `PAYIN_RECEIVED` / `PAYIN_FAILED` webhooks or poll [Get a payin](/api-reference/payins/get).\n\nIn sandbox the payin is simulated: the customer number chooses the outcome. See [Test in sandbox](/testing).\n\n**API key scope:** `payins:write`",
         "tags": [
           "Payins"
         ],
@@ -325,7 +325,7 @@
       "post": {
         "operationId": "confirmPayinOtp",
         "summary": "Confirm a payin with a code",
-        "description": "Completes a payin whose creation returned `otpRequired: true` (e.g. Orange Money Côte d'Ivoire and Burkina Faso).\nShow the customer `otpInstructions`, collect the code they generate on their phone, then send it here.\n\nOn success the payin moves to `PROCESSING`; the final result arrives by webhook. Errors: `bad_status` (payin no longer `PENDING`), `otp_unsupported` (this payin doesn't use a code), `otp_failed` (wrong code or refused by the operator — let the customer generate a new code and retry).\n\n**API key scope:** `payins:write`",
+        "description": "Completes a payin whose creation returned `otpRequired: true` (some Orange Money countries).\nShow the customer `otpInstructions`, collect the code they generate on their phone, then send it here.\n\nOn success the payin moves to `PROCESSING`; the final result arrives by webhook. Errors: `bad_status` (payin no longer `PENDING`), `otp_unsupported` (this payin doesn't use a code), `otp_failed` (wrong code or refused by the operator — let the customer generate a new code and retry).\n\n**API key scope:** `payins:write`",
         "tags": [
           "Payins"
         ],
@@ -517,6 +517,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -1366,6 +1368,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -1668,6 +1672,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -2016,6 +2022,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -2350,6 +2358,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -2604,6 +2614,8 @@
                           "MOOV_TD",
                           "MUNI_GQ",
                           "ORANGE_CF",
+                          "MTN_GN",
+                          "ORANGE_GN",
                           "MOMO_NG",
                           "AIRTEL_NG",
                           "OPAY_NG",
@@ -2804,6 +2816,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -2915,6 +2929,8 @@
                                 "MOOV_TD",
                                 "MUNI_GQ",
                                 "ORANGE_CF",
+                                "MTN_GN",
+                                "ORANGE_GN",
                                 "MOMO_NG",
                                 "AIRTEL_NG",
                                 "OPAY_NG",
@@ -2988,6 +3004,35 @@
                         "frozen": {
                           "type": "boolean",
                           "description": "True when the payout is on hold for compliance review. It stays PENDING until cleared; do not resubmit it."
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "pending_payout_same_recipient"
+                                ]
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "references": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "message",
+                              "references"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -3191,6 +3236,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -3300,6 +3347,8 @@
                                       "MOOV_TD",
                                       "MUNI_GQ",
                                       "ORANGE_CF",
+                                      "MTN_GN",
+                                      "ORANGE_GN",
                                       "MOMO_NG",
                                       "AIRTEL_NG",
                                       "OPAY_NG",
@@ -3563,6 +3612,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -3672,6 +3723,8 @@
                                 "MOOV_TD",
                                 "MUNI_GQ",
                                 "ORANGE_CF",
+                                "MTN_GN",
+                                "ORANGE_GN",
                                 "MOMO_NG",
                                 "AIRTEL_NG",
                                 "OPAY_NG",
@@ -3919,6 +3972,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -4028,6 +4083,8 @@
                                 "MOOV_TD",
                                 "MUNI_GQ",
                                 "ORANGE_CF",
+                                "MTN_GN",
+                                "ORANGE_GN",
                                 "MOMO_NG",
                                 "AIRTEL_NG",
                                 "OPAY_NG",
@@ -4328,6 +4385,8 @@
                       "MOOV_TD",
                       "MUNI_GQ",
                       "ORANGE_CF",
+                      "MTN_GN",
+                      "ORANGE_GN",
                       "MOMO_NG",
                       "AIRTEL_NG",
                       "OPAY_NG",
@@ -4550,6 +4609,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -4634,6 +4695,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -4863,6 +4926,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -5101,6 +5166,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -5181,6 +5248,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -5523,6 +5592,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -5761,6 +5832,8 @@
                                         "MOOV_TD",
                                         "MUNI_GQ",
                                         "ORANGE_CF",
+                                        "MTN_GN",
+                                        "ORANGE_GN",
                                         "MOMO_NG",
                                         "AIRTEL_NG",
                                         "OPAY_NG",
@@ -5841,6 +5914,8 @@
                                         "MOOV_TD",
                                         "MUNI_GQ",
                                         "ORANGE_CF",
+                                        "MTN_GN",
+                                        "ORANGE_GN",
                                         "MOMO_NG",
                                         "AIRTEL_NG",
                                         "OPAY_NG",
@@ -6186,6 +6261,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -6424,6 +6501,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -6504,6 +6583,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -6833,6 +6914,8 @@
                       "MOOV_TD",
                       "MUNI_GQ",
                       "ORANGE_CF",
+                      "MTN_GN",
+                      "ORANGE_GN",
                       "MOMO_NG",
                       "AIRTEL_NG",
                       "OPAY_NG",
@@ -7025,6 +7108,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -7109,6 +7194,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -7357,6 +7444,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -7595,6 +7684,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -7675,6 +7766,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -8007,6 +8100,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -8245,6 +8340,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -8325,6 +8422,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -8602,6 +8701,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -9309,6 +9410,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -9532,6 +9635,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -9845,6 +9950,8 @@
                                   "MOOV_TD",
                                   "MUNI_GQ",
                                   "ORANGE_CF",
+                                  "MTN_GN",
+                                  "ORANGE_GN",
                                   "MOMO_NG",
                                   "AIRTEL_NG",
                                   "OPAY_NG",
@@ -9895,6 +10002,13 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "externalRef": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "description": "Your own reference, as sent when the payin or payout was created"
                               }
                             },
                             "required": [
@@ -9913,7 +10027,8 @@
                               "initiatedAt",
                               "settledAt",
                               "failedAt",
-                              "failureReason"
+                              "failureReason",
+                              "externalRef"
                             ],
                             "additionalProperties": false
                           }
@@ -10100,6 +10215,8 @@
                             "MOOV_TD",
                             "MUNI_GQ",
                             "ORANGE_CF",
+                            "MTN_GN",
+                            "ORANGE_GN",
                             "MOMO_NG",
                             "AIRTEL_NG",
                             "OPAY_NG",
@@ -10151,6 +10268,13 @@
                             "null"
                           ]
                         },
+                        "externalRef": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Your own reference, as sent when the payin or payout was created"
+                        },
                         "metadata": {}
                       },
                       "required": [
@@ -10169,7 +10293,8 @@
                         "initiatedAt",
                         "settledAt",
                         "failedAt",
-                        "failureReason"
+                        "failureReason",
+                        "externalRef"
                       ],
                       "additionalProperties": false
                     }
@@ -10901,6 +11026,8 @@
           "MOOV_TD",
           "MUNI_GQ",
           "ORANGE_CF",
+          "MTN_GN",
+          "ORANGE_GN",
           "MOMO_NG",
           "AIRTEL_NG",
           "OPAY_NG",
@@ -10954,6 +11081,8 @@
           "MOOV_TD",
           "MUNI_GQ",
           "ORANGE_CF",
+          "MTN_GN",
+          "ORANGE_GN",
           "MOMO_NG",
           "AIRTEL_NG",
           "OPAY_NG",
