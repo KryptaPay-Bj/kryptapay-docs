@@ -82,17 +82,21 @@ While a payin with a given `externalRef` is pending, processing, completed or re
 
 What the customer does next depends on the operator. Read the create response to know which case you're in:
 
-| Response | Operators | What to do |
+| Response | Typical operators | What to do |
 | --- | --- | --- |
 | `checkoutUrl` is `null`, `otpRequired` is `false` | Most operators (MTN, Moov, Airtel…) | Nothing — the customer gets a prompt on their phone and approves with their PIN. Show a "check your phone" message. |
-| `checkoutUrl` is set | e.g. Wave, Djamo, Orange Money Senegal | Redirect the customer to `checkoutUrl` to approve in the operator's app or page. They come back to your `redirectUrl`. |
-| `otpRequired` is `true` | Orange Money Côte d'Ivoire and Burkina Faso | Collect a code from the customer — see below. |
+| `checkoutUrl` is set | e.g. Wave, Djamo, Orange Money | Redirect the customer to `checkoutUrl` to approve in the operator's app or page. They come back to your `redirectUrl`. |
+| `otpRequired` is `true` | Some Orange Money countries | Collect a code from the customer — see below. |
 
 The payin stays `PENDING` or `PROCESSING` meanwhile.
 
-### Networks that need a code
+<Warning>
+  The case for a given network can change, for example when the operator changes how it confirms payments. Always handle all three cases from the response; don't decide from the network.
+</Warning>
 
-Some operators — currently Orange Money Côte d'Ivoire (`ORANGE_CI`) and Burkina Faso (`ORANGE_BF`) — don't send a prompt. Instead, the customer generates a one-time code on their phone. In that case the create response has `otpRequired: true`:
+### Payins that need a code
+
+For some Orange Money payins, the operator doesn't send a prompt. Instead, the customer generates a one-time code on their phone. In that case the create response has `otpRequired: true`:
 
 ```json
 {
@@ -101,7 +105,7 @@ Some operators — currently Orange Money Côte d'Ivoire (`ORANGE_CI`) and Burki
     "reference": "tx_3Jk9QwErTy7uIoPa2Sd",
     "status": "PENDING",
     "otpRequired": true,
-    "otpInstructions": "Composez #144*82# puis choisissez l'option 2 pour obtenir votre code de paiement Orange Money."
+    "otpInstructions": "Sur votre téléphone Orange Money, composez #144#391# pour générer un code à 6 chiffres, puis saisissez-le ci-dessous."
   }
 }
 ```
