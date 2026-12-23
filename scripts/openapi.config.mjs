@@ -788,6 +788,7 @@ export const operations = {
     fields: {
       'param:q': 'Free-text search on reference and description.',
       'param:rail': 'Filter by rail: `momo` (mobile money), `bank` or `stablecoin`.',
+      'param:network': 'Filter by network, for example `WAVE_CI` or `MTN_BJ`. Same values as the `network` field of a transaction.',
       'param:from': 'Only transactions created at or after this date.',
       'param:to': 'Only transactions created before this date.',
     },
